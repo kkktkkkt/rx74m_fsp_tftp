@@ -511,6 +511,8 @@
     <module id="module.driver.ether_phy_on_rmac_phy.1">
       <property id="module.driver.ether_phy.name" value="g_rmac_phy0"/>
       <property id="module.driver.ether_phy.mii_type" value="module.driver.mii_type.mii"/>
+      <property id="module.driver.rmac_phy.mdio_hold_time" value="1"/>
+      <property id="module.driver.rmac_phy.mdio_capture_time" value="1"/>
     </module>
     <module id="module.driver.ether_phy_lsi_on_rmac_phy.1">
       <property id="module.driver.ether_phy_lsi.name" value="g_rmac_phy_lsi0"/>

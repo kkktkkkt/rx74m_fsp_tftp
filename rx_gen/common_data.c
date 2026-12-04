@@ -56,8 +56,8 @@ const rmac_phy_extended_cfg_t g_rmac_phy0_extended_cfg =
     .p_target_link_partner_ability_get = NULL,
     .frame_format                      = RMAC_PHY_FRAME_FORMAT_MDIO,
     .mdc_clock_rate                    = 2500000,
-    .mdio_hold_time                    = 0,
-    .mdio_capture_time                 = 0,
+    .mdio_hold_time                    = 1,
+    .mdio_capture_time                 = 1,
     .p_phy_lsi_cfg_list = {
 #if (FSP_NOT_DEFINED != g_rmac_phy_lsi0)
     	&g_rmac_phy_lsi0,
