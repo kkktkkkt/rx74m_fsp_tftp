@@ -1,5 +1,8 @@
+/* app_fs.h 内の lfs.h 警告抑止を効かせるため hal_data.h より先に置く */
+#include "app_fs.h"
 #include "hal_data.h"
 #include "lwip/sys.h"
+#include "app_fs_test.h"
 #include "app_led.h"
 #include "app_log.h"
 #include "app_net.h"
@@ -20,6 +23,19 @@ void hal_entry (void)
 
     log_printf("\nrx74m_fsp_tftp build " __DATE__ " " __TIME__ " FSP %s\n", FSP_VERSION_STRING);
     log_printf("boot ok\n");
+
+    /* FS テストの時間計測に sys_now() を使うため、ティックだけ先に動かす */
+    net_core_init();
+
+    /* net_init は PHY 無応答時に長時間戻らないことがあるので、FS 確認はその前に済ませる */
+    if (fs_init())
+    {
+        fs_selftest();
+    }
+    else
+    {
+        led_set(LED_RED, true);
+    }
 
     if (!net_init())
     {

@@ -2,6 +2,290 @@
 #include "common_data.h"
 
 
+dmac_instance_ctrl_t g_transfer0_ctrl;
+transfer_info_t g_transfer0_info =
+{
+    .transfer_settings_u.transfer_settings_word_b.dest_addr_mode = TRANSFER_ADDR_MODE_INCREMENTED,
+    .transfer_settings_u.transfer_settings_word_b.repeat_area    = TRANSFER_REPEAT_AREA_SOURCE,
+    .transfer_settings_u.transfer_settings_word_b.irq            = TRANSFER_IRQ_END,
+    .transfer_settings_u.transfer_settings_word_b.chain_mode     = TRANSFER_CHAIN_MODE_DISABLED,
+    .transfer_settings_u.transfer_settings_word_b.src_addr_mode  = TRANSFER_ADDR_MODE_INCREMENTED,
+    .transfer_settings_u.transfer_settings_word_b.size           = TRANSFER_SIZE_1_BYTE,
+    .transfer_settings_u.transfer_settings_word_b.mode           = TRANSFER_MODE_BLOCK,
+    .p_dest                                  = (void *) NULL,
+    .p_src                                   = (void const *) NULL,
+    .num_blocks                              = 1,
+    .length                                  = 64,
+};
+const dmac_extended_cfg_t g_transfer0_extend =
+{
+    .offset                         = 0,
+    .src_buffer_size                = 0,
+#if defined(VECTOR_NUMBER_DMAC0_INT)
+    .irq                            = VECTOR_NUMBER_DMAC0_INT,
+#else
+    .irq                            = FSP_INVALID_VECTOR,
+#endif
+    .ipl                            = (0),
+    .channel                        = 0,
+    .p_callback                     = NULL,
+    .p_context                      = NULL,
+    .activation_source              = (elc_event_t) 0, // Unused
+    .irq_activation_source          = DMAC_SOFTWARE_TRIGGER,
+    .interrupt_status_flag_retained = (0),
+};
+const transfer_cfg_t g_transfer0_cfg =
+{
+    .p_info              = &g_transfer0_info,
+    .p_extend            = &g_transfer0_extend,
+};
+/* Instance structure to use this module. */
+const transfer_instance_t g_transfer0 =
+{
+    .p_ctrl        = &g_transfer0_ctrl,
+    .p_cfg         = &g_transfer0_cfg,
+    .p_api         = &g_transfer_on_dmac
+};
+
+xspi_controller_instance_ctrl_t g_xspi0_ctrl;
+
+static xspi_controller_timing_setting_t g_xspi0_timing_settings =
+{
+    .command_to_command_interval = XSPI_CONTROLLER_COMMAND_INTERVAL_CLOCKS_2,
+    .cs_pullup_lag               = XSPI_CONTROLLER_COMMAND_CS_PULLUP_CLOCKS_NO_EXTENSION,
+    .cs_pulldown_lead            = XSPI_CONTROLLER_COMMAND_CS_PULLDOWN_CLOCKS_NO_EXTENSION,
+    .sdr_drive_timing            = XSPI_CONTROLLER_SDR_DRIVE_TIMING_BEFORE_CK,
+    .sdr_sampling_edge           = XSPI_CONTROLLER_CK_EDGE_FALLING,
+    .sdr_sampling_delay          = XSPI_CONTROLLER_SDR_SAMPLING_DELAY_NONE,
+    .ddr_sampling_extension      = XSPI_CONTROLLER_DDR_SAMPLING_EXTENSION_NONE,
+    .output_assert_delay         = XSPI_CONTROLLER_ASSERTION_DELAY_DISABLED,
+};
+
+static const spi_flash_erase_command_t g_xspi0_command_set_initial_erase_commands[] =
+{
+    { .command = 0x20, .size = 4096 },
+    { .command = 0xD8, .size = 65536 },
+    { .command = 0x60, .size = SPI_FLASH_ERASE_SIZE_CHIP_ERASE },
+};
+static const xspi_controller_table_t g_xspi0_command_set_initial_erase_table =
+{
+    .p_table = (void *) g_xspi0_command_set_initial_erase_commands,
+    .length = sizeof(g_xspi0_command_set_initial_erase_commands)/sizeof(g_xspi0_command_set_initial_erase_commands[0]),
+};
+
+static const spi_flash_erase_command_t g_xspi0_command_set_high_speed_erase_commands[] =
+{
+    { .command = 0x21DE, .size = 4096 },
+    { .command = 0xDC23, .size = 65536 },
+    { .command = 0x609F, .size = SPI_FLASH_ERASE_SIZE_CHIP_ERASE },
+};
+static const xspi_controller_table_t g_xspi0_command_set_high_speed_erase_table =
+{
+    .p_table = (void *) g_xspi0_command_set_high_speed_erase_commands,
+    .length = sizeof(g_xspi0_command_set_high_speed_erase_commands)/sizeof(g_xspi0_command_set_high_speed_erase_commands[0]),
+};
+
+static const xspi_controller_command_set_t g_xspi0_command_set_table[] =
+{
+    {
+        .protocol = SPI_FLASH_PROTOCOL_1S_1S_1S,
+        .frame_format = XSPI_CONTROLLER_FRAME_FORMAT_STANDARD,
+        .address_mode = XSPI_CONTROLLER_ADDRESS_MODE_NORMAL,
+        .latency_mode = XSPI_CONTROLLER_LATENCY_MODE_FIXED,
+        .command_bytes = XSPI_CONTROLLER_COMMAND_BYTES_1,
+        .address_bytes = SPI_FLASH_ADDRESS_BYTES_3,
+        .address_msb_mask = 0x80,
+        .write_data_mask = XSPI_CONTROLLER_WRITE_DATA_MASK_DISABLE,
+        .status_needs_address =  false,
+        .status_address = 0U,
+        .status_address_bytes = (spi_flash_address_bytes_t) 0U,
+        .p_erase_commands = &g_xspi0_command_set_initial_erase_table,
+        .read_command = 0x03,
+        .read_dummy_cycles = 0,
+        .program_command = 0x02,
+        .program_dummy_cycles = 0,
+        .row_load_command = 0x00,
+        .row_load_dummy_cycles = 0,
+        .row_store_command = 0x00,
+        .row_store_dummy_cycles = 0,
+        .write_enable_command = 0x06,
+        .status_command = 0x05,
+        .status_dummy_cycles = 0,
+    },
+    {
+        .protocol = SPI_FLASH_PROTOCOL_8D_8D_8D,
+        .frame_format = XSPI_CONTROLLER_FRAME_FORMAT_XSPI_PROFILE_1,
+        .address_mode = XSPI_CONTROLLER_ADDRESS_MODE_NORMAL,
+        .latency_mode = XSPI_CONTROLLER_LATENCY_MODE_FIXED,
+        .command_bytes = XSPI_CONTROLLER_COMMAND_BYTES_2,
+        .address_bytes = SPI_FLASH_ADDRESS_BYTES_4,
+        .address_msb_mask = 0x80,
+        .write_data_mask = XSPI_CONTROLLER_WRITE_DATA_MASK_DISABLE,
+        .status_needs_address =  true,
+        .status_address = 0x00,
+        .status_address_bytes = SPI_FLASH_ADDRESS_BYTES_4,
+        .p_erase_commands = &g_xspi0_command_set_high_speed_erase_table,
+        .read_command = 0xEE11,
+        .read_dummy_cycles = 20,
+        .program_command = 0x12ED,
+        .program_dummy_cycles = 0,
+        .row_load_command = 0x0000,
+        .row_load_dummy_cycles = 0,
+        .row_store_command = 0x0000,
+        .row_store_dummy_cycles = 0,
+        .write_enable_command = 0x06F9,
+        .status_command = 0x05FA,
+        .status_dummy_cycles = 4,
+    }
+};
+
+static const xspi_controller_table_t g_xspi0_command_set =
+{
+    .p_table = (void *) g_xspi0_command_set_table,
+    .length = 2
+};
+
+#if XSPI_CONTROLLER_CFG_DOTF_SUPPORT_ENABLE
+extern uint8_t g_xspi_controller_dotf_iv[];
+extern uint8_t g_xspi_controller_dotf_key[];
+
+static xspi_controller_dotf_cfg_t g_xspi_controller_dotf_cfg=
+{
+    .key_type       = XSPI_CONTROLLER_DOTF_AES_KEY_TYPE_128,
+    .format         = XSPI_CONTROLLER_DOTF_KEY_FORMAT_PLAINTEXT,
+    .p_start_addr   = (uint32_t *)0x20000000,
+    .p_end_addr     = (uint32_t *)0x20001FFF,
+    .p_key          = (uint32_t *)g_xspi_controller_dotf_key,
+    .p_iv           = (uint32_t *)g_xspi_controller_dotf_iv,
+};
+#endif
+
+static const xspi_controller_extended_cfg_t g_xspi0_extended_cfg =
+{
+    .xspi_controller_unit                             = 0,
+    .channel                                 = (xspi_controller_device_number_t) 0,
+    .p_timing_settings                       = &g_xspi0_timing_settings,
+    .p_xspi_command_set                      = &g_xspi0_command_set,
+    .data_latch_delay_clocks                 = XSPI_CONTROLLER_DS_TIMING_DELAY_NONE,
+    .p_autocalibration_preamble_pattern_addr = (uint8_t *) 0,
+#if XSPI_CONTROLLER_CFG_DMAC_SUPPORT_ENABLE
+    .p_lower_lvl_transfer                    = &g_transfer0,
+#endif
+#if XSPI_CONTROLLER_CFG_DOTF_SUPPORT_ENABLE
+    .p_dotf_cfg                              = &g_xspi_controller_dotf_cfg,
+#endif
+};
+const spi_flash_cfg_t g_xspi0_cfg =
+{
+    .spi_protocol                = SPI_FLASH_PROTOCOL_1S_1S_1S,
+    .read_mode                   = SPI_FLASH_READ_MODE_STANDARD, /* Unused by XSPI_CONTROLLER */
+    .address_bytes               = SPI_FLASH_ADDRESS_BYTES_3,
+    .dummy_clocks                = SPI_FLASH_DUMMY_CLOCKS_DEFAULT, /* Unused by XSPI_CONTROLLER */
+    .page_program_address_lines  = (spi_flash_data_lines_t) 0U, /* Unused by XSPI_CONTROLLER */
+    .page_size_bytes             = 64,
+    .write_status_bit            = 0,
+    .write_enable_bit            = 1,
+    .page_program_command        = 0, /* XSPI_CONTROLLER uses command sets. See g_xspi0_command_set. */
+    .write_enable_command        = 0, /* XSPI_CONTROLLER uses command sets. See g_xspi0_command_set. */
+    .status_command              = 0, /* XSPI_CONTROLLER uses command sets. See g_xspi0_command_set. */
+    .read_command                = 0, /* XSPI_CONTROLLER uses command sets. See g_xspi0_command_set. */
+#if XSPI_CONTROLLER_CFG_XIP_SUPPORT_ENABLE
+    .xip_enter_command           = 0,
+    .xip_exit_command            = 0,
+#else
+    .xip_enter_command           = 0U,
+    .xip_exit_command            = 0U,
+#endif
+    /* XSPI_CONTROLLER uses command sets, this is kept for backwards compatibility. See g_xspi0_command_set. */
+    .erase_command_list_length   = sizeof(g_xspi0_command_set_initial_erase_commands)/sizeof(g_xspi0_command_set_initial_erase_commands[0]),
+    .p_erase_command_list        = g_xspi0_command_set_initial_erase_commands,
+    .p_extend                    = &g_xspi0_extended_cfg,
+};
+
+/** This structure encompasses everything that is needed to use an instance of this interface. */
+const spi_flash_instance_t g_xspi0 =
+{
+    .p_ctrl = &g_xspi0_ctrl,
+    .p_cfg =  &g_xspi0_cfg,
+    .p_api =  &g_xspi_controller_on_spi_flash,
+};
+
+#if defined XSPI_CONTROLLER_CFG_DOTF_PROTECTED_MODE_SUPPORT_ENABLE
+rsip_instance_t const * const gp_rsip_instance = &FSP_NOT_DEFINED;
+#endif
+rm_littlefs_spi_flash_instance_ctrl_t g_rm_littlefs0_ctrl;
+
+#ifdef LFS_NO_MALLOC
+static uint8_t g_rm_littlefs0_read[64];
+static uint8_t g_rm_littlefs0_prog[64];
+static uint8_t g_rm_littlefs0_lookahead[16];
+#endif
+
+struct lfs g_rm_littlefs0_lfs;
+
+#define FSP_NOT_DEFINED 0xFFFFFFFF
+
+#if (FSP_NOT_DEFINED != g_xspi0)
+#define G_RM_LITTLEFS0_SECTOR_SIZE (4096)
+#elif (FSP_NOT_DEFINED != FSP_NOT_DEFINED)
+#define G_RM_LITTLEFS0_SECTOR_SIZE (4096)
+#endif
+
+const struct lfs_config g_rm_littlefs0_lfs_cfg =
+{
+    .context = &g_rm_littlefs0_ctrl,
+    .read    = &rm_littlefs_spi_flash_read,
+    .prog    = &rm_littlefs_spi_flash_write,
+    .erase   = &rm_littlefs_spi_flash_erase,
+    .sync    = &rm_littlefs_spi_flash_sync,
+    .read_size      = 1,
+    .prog_size      = 64,
+    .block_size     = G_RM_LITTLEFS0_SECTOR_SIZE,
+    .block_count    = (33554432/G_RM_LITTLEFS0_SECTOR_SIZE),
+    .block_cycles   = 1024,
+    .cache_size     = 64,
+    .lookahead_size = 16,
+#ifdef LFS_NO_MALLOC
+    .read_buffer = (void *) g_rm_littlefs0_read,
+    .prog_buffer = (void *) g_rm_littlefs0_prog,
+    .lookahead_buffer = (void *) g_rm_littlefs0_lookahead,
+#endif
+#ifdef LFS_THREADSAFE
+    .lock   = &rm_littlefs_spi_flash_lock,
+    .unlock = &rm_littlefs_spi_flash_unlock,
+#endif
+};
+
+const rm_littlefs_spi_flash_cfg_t g_rm_littlefs0_ext_cfg =
+{
+#if (FSP_NOT_DEFINED != g_xspi0)
+    .p_lower_lvl        = &g_xspi0,
+    .base_address       = BSP_FEATURE_XSPI_CONTROLLER_UNIT_0_DEVICE_0_START_ADDRESS,
+#elif (FSP_NOT_DEFINED != FSP_NOT_DEFINED)
+    .p_lower_lvl        = &FSP_NOT_DEFINED,
+    .base_address       = BSP_FEATURE_XSPI_CONTROLLER_UNIT_FSP_NOT_DEFINED_DEVICE_FSP_NOT_DEFINED_START_ADDRESS,
+#endif
+    .address_offset     = 0,
+    .size               = 33554432,
+    .poll_status_count  = 0xFFFFFFFF,
+    .p_context          = NULL,
+    .p_callback         = NULL
+};
+#undef FSP_NOT_DEFINED
+
+const rm_littlefs_cfg_t g_rm_littlefs0_cfg =
+{
+    .p_lfs_cfg    = &g_rm_littlefs0_lfs_cfg,
+    .p_extend     = &g_rm_littlefs0_ext_cfg
+};
+
+/* Instance structure to use this module. */
+const rm_littlefs_instance_t g_rm_littlefs0 =
+{
+    .p_ctrl        = &g_rm_littlefs0_ctrl,
+    .p_cfg         = &g_rm_littlefs0_cfg,
+    .p_api         = &g_rm_littlefs_on_flash,
+};
 cmt_instance_ctrl_t g_timer0_ctrl;
 const timer_cfg_t g_timer0_cfg =
 {
@@ -541,5 +825,6 @@ const ioport_instance_t g_ioport =
             .p_ctrl = &g_ioport_ctrl,
             .p_cfg = &g_bsp_pin_cfg,
         };
+
 void g_common_init(void) {
 }

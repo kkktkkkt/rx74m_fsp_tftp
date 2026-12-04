@@ -272,7 +272,7 @@
 
 #ifndef BSP_PZ_CFG_MSSAR
 #define BSP_PZ_CFG_MSSAR (\
-(((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 22) /* DMAC, DTC, MSTPCRA.MSTPA22 bit */ | \
+(((1 > 0) ? 0U : 1U) << 22) /* DMAC, DTC, MSTPCRA.MSTPA22 bit */ | \
 ((((FSP_NOT_DEFINED > 0) || (FSP_NOT_DEFINED > 0)) ? 0U : 1U) << 29) /* EXDMAC, MSTPCRA.MSTPA29 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 31) /* ELC, MSTPCRC.MSTPC14 bit */)
 #endif
@@ -405,7 +405,7 @@
 /* Security attribution for DMAC channel registers */
 #ifndef BSP_PZ_CFG_DMACCHSAR
 #define BSP_PZ_CFG_DMACCHSAR (\
-(((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 0U) /* DMAC Channel 0 */ | \
+(((1 > 0) ? 0U : 1U) << 0U) /* DMAC Channel 0 */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 1U) /* DMAC Channel 1 */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 2U) /* DMAC Channel 2 */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 3U) /* DMAC Channel 3 */ | \

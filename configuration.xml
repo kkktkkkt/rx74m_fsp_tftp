@@ -363,7 +363,7 @@
     <node id="board.clock.i3cclk.div" option="board.clock.i3cclk.div.4"/>
     <node id="board.clock.uck.div" option="board.clock.uck.div.5"/>
     <node id="board.clock.u60ck.div" option="board.clock.u60ck.div.4"/>
-    <node id="board.clock.octaspiclk.div" option="board.clock.octaspiclk.div.2"/>
+    <node id="board.clock.octaspiclk.div" option="board.clock.octaspiclk.div.8"/>
     <node id="board.clock.adcclk.div" option="board.clock.adcclk.div.4"/>
     <node id="board.clock.eswclk.div" option="board.clock.eswclk.div.2"/>
     <node id="board.clock.eswphyclk.div" option="board.clock.eswphyclk.div.1"/>
@@ -476,6 +476,22 @@
       <description>Compare Match Timer</description>
       <originalPack>Renesas.RX.1.0.0.pack</originalPack>
     </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_xspi_controller" variant="" vendor="Renesas" version="1.0.0">
+      <description>xSPI controller</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_dmac" variant="" vendor="Renesas" version="1.0.0">
+      <description>Direct Memory Access Controller</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="Middleware" condition="" group="all" subgroup="rm_littlefs_spi_flash" variant="" vendor="Renesas" version="1.0.0">
+      <description>LittleFS on SPI Flash</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="Mbed" condition="" group="Library" subgroup="LittleFS" variant="" vendor="Arm" version="2.9.2+fsp.1.0.0">
+      <description>LittleFS</description>
+      <originalPack>Arm.LittleFS.2.9.2+fsp.1.0.0.pack</originalPack>
+    </component>
   </raComponentSelection>
   <raIcuConfiguration/>
   <raMessagingConfiguration/>
@@ -525,6 +541,19 @@
       <property id="module.driver.timer.channel" value="0"/>
       <property id="module.driver.timer.ipl" value="board.icu.common.irq.priority2"/>
     </module>
+    <module id="module.arm.mbed.littlefs.2">
+    </module>
+    <module id="module.middleware.rm_littlefs_spi_flash.2">
+      <property id="module.middleware.rm_littlefs_spi_flash.name" value="g_rm_littlefs0"/>
+      <property id="module.middleware.rm_littlefs_spi_flash.prog_size" value="64"/>
+    </module>
+    <module id="module.driver.xspi_controller_mx25l_on_xspi_controller.2">
+      <property id="module.driver.xspi_controller.name" value="g_xspi0"/>
+    </module>
+    <module id="module.driver.transfer_on_dmac.2">
+      <property id="module.driver.transfer.name" value="g_transfer0"/>
+      <property id="module.driver.transfer.channel" value="0"/>
+    </module>
     <context id="_hal.0">
       <stack module="module.driver.ioport_on_ioport.0"/>
       <stack module="module.driver.uart_on_sci_b_uart.0"/>
@@ -540,6 +569,13 @@
         </stack>
         <stack module="module.middleware.lwip_sys_baremetal.1" requires="module.middleware.lwip_tcp_on_lwip.requires.lwip_tcpip_sys">
           <stack module="module.driver.timer_on_cmt.1" requires="module.middleware.lwip_beametal_on_lwip.requires.lwip_sys_baremetal"/>
+        </stack>
+      </stack>
+      <stack module="module.arm.mbed.littlefs.2">
+        <stack module="module.middleware.rm_littlefs_spi_flash.2" requires="module.arm.mbed.littlefs.requires.littlefs_port">
+          <stack module="module.driver.xspi_controller_mx25l_on_xspi_controller.2" requires="module.middleware.rm_littlefs_spi_flash.requires.spi">
+            <stack module="module.driver.transfer_on_dmac.2" requires="module.driver.xspi_controller_on_xspi_controller.requires.transfer"/>
+          </stack>
         </stack>
       </stack>
     </context>
@@ -560,6 +596,12 @@
     </config>
     <config id="config.driver.layer3_switch">
       <property id="config.driver.layer3_switch.gptp_enable" value="config.driver.layer3_switch.gptp_enable.disabled"/>
+    </config>
+    <config id="config.driver.xspi_controller">
+      <property id="config.driver.xspi_controller.dmac_support" value="config.driver.xspi_controller.dmac_support.enabled"/>
+    </config>
+    <config id="config.arm.mbed.littlefs">
+      <property id="config.arm.mbed.littlefs.no_malloc" value="config.arm.mbed.littlefs.no_malloc.disabled"/>
     </config>
   </raModuleConfiguration>
   <raPinConfiguration>

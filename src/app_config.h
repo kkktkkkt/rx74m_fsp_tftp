@@ -7,4 +7,14 @@
 #define APP_NETMASK    255, 255, 255, 0
 #define APP_GATEWAY    192, 168, 11, 1
 
+/* LittleFS 領域。使用範囲 = 0x30000000+OFFSET 〜 +SIZE-1（XSPI0 CS0 先頭基準）。両方 4096 の倍数にすること */
+#define APP_FS_OFFSET    (0x00000000U)
+#define APP_FS_SIZE      (0x02000000U)
+
+/* 範囲外を format して他用途の領域を壊さないため、コンパイル時に弾く */
+#if ((APP_FS_OFFSET % 4096U) != 0U) || ((APP_FS_SIZE % 4096U) != 0U) || (APP_FS_SIZE == 0U) || \
+    ((APP_FS_OFFSET + APP_FS_SIZE) > 0x04000000U)
+ #error "APP_FS_OFFSET/APP_FS_SIZE must be multiples of 4096 and OFFSET+SIZE <= 64MiB"
+#endif
+
 #endif /* APP_CONFIG_H */
