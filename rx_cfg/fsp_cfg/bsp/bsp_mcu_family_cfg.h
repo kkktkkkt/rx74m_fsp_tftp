@@ -184,7 +184,7 @@
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 27) /* CANFD, MSTPCRC.MSTPC27 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 28) /* ETHPHY, MSTPCRC.MSTPC28 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 29) /* ESC, MSTPCRC.MSTPC29 bit */ | \
-(((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 30) /* ESWM, MSTPCRC.MSTPC30 bit */ | \
+(((1 > 0) ? 0U : 1U) << 30) /* ESWM, MSTPCRC.MSTPC30 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 31) /* RSIP-E50D, MSTPCRC.MSTPC31 bit */)
 #endif
 
@@ -264,7 +264,7 @@
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 12) /* CMTW1, MSTPCRF.MSTPF12 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 13) /* CMTW0, MSTPCRF.MSTPF13 bit */ | \
 ((((FSP_NOT_DEFINED > 0) || (FSP_NOT_DEFINED > 0)) ? 0U : 1U) << 14) /* CMT3, CMT2, MSTPCRF.MSTPF14 bit */ | \
-((((FSP_NOT_DEFINED > 0) || (FSP_NOT_DEFINED > 0)) ? 0U : 1U) << 15) /* CMT1, CMT0, MSTPCRF.MSTPF15 bit */ | \
+((((FSP_NOT_DEFINED > 0) || (1 > 0)) ? 0U : 1U) << 15) /* CMT1, CMT0, MSTPCRF.MSTPF15 bit */ | \
 (1U << 16) /* PIO, MSTPCRF.MSTPF16 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 30) /* PCIF1, MSTPCRF.MSTPF30 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 31) /* PCIF0, MSTPCRF.MSTPF31 bit */)
@@ -335,7 +335,7 @@
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 0U) /* NONSEC0 */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 3U) /* NONSEC3 */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 5U) /* NONSEC5 */ | \
-(((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 6U) /* NONSEC6 */)
+(((1 > 0) ? 0U : 1U) << 6U) /* NONSEC6 */)
 #endif
 
 /* Security attribution for Battery Backup registers. */

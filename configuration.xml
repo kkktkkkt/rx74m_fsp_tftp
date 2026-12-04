@@ -448,6 +448,34 @@
       <description>SCI UART</description>
       <originalPack>Renesas.RX.1.0.0.pack</originalPack>
     </component>
+    <component apiversion="" class="LwIP" condition="" group="Common" subgroup="Source" variant="" vendor="LwIP_TCPIP" version="2.2.0+fsp.1.0.0">
+      <description>lwIP TCP/IP stack</description>
+      <originalPack>lwIP.lwIP.2.2.0+fsp.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="Middleware" condition="" group="all" subgroup="rm_lwip_ether" variant="" vendor="Renesas" version="1.0.0">
+      <description>lwIP Ethernet port</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="Middleware" condition="" group="all" subgroup="rm_lwip_sys_baremetal" variant="" vendor="Renesas" version="1.0.0">
+      <description>lwIP baremetal sys port</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_rmac" variant="" vendor="Renesas" version="1.0.0">
+      <description>RMAC Ethernet</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_layer3_switch" variant="" vendor="Renesas" version="1.0.0">
+      <description>Layer 3 switch</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_rmac_phy" variant="" vendor="Renesas" version="1.0.0">
+      <description>RMAC PHY</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_cmt" variant="" vendor="Renesas" version="1.0.0">
+      <description>Compare Match Timer</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
   </raComponentSelection>
   <raIcuConfiguration/>
   <raMessagingConfiguration/>
@@ -465,10 +493,72 @@
       <property id="module.driver.uart.tei_ipl" value="board.icu.common.irq.priority2"/>
       <property id="module.driver.uart.eri_ipl" value="board.icu.common.irq.priority2"/>
     </module>
+    <module id="module.middleware.lwip_tcpip.1">
+    </module>
+    <module id="module.middleware.lwip_nic_on_ether.1">
+      <property id="module.middleware.lwip_ether.name" value="g_lwip_ether0"/>
+    </module>
+    <module id="module.driver.ether_on_rmac.1">
+      <property id="module.driver.ether.name" value="g_ether0"/>
+      <property id="module.driver.ether.channel" value="0"/>
+      <property id="module.driver.ether.mac_address" value="02:52:58:74:4D:01"/>
+    </module>
+    <module id="module.driver.layer3_switch.1">
+      <property id="module.driver.layer3_switch.name" value="g_layer3_switch0"/>
+      <property id="module.driver.layer3_switch.ipl" value="board.icu.common.irq.priority2"/>
+      <property id="module.driver.layer3_switch.mac_address0" value="02:52:58:74:4D:01"/>
+    </module>
+    <module id="module.driver.ether_phy_on_rmac_phy.1">
+      <property id="module.driver.ether_phy.name" value="g_rmac_phy0"/>
+      <property id="module.driver.ether_phy.mii_type" value="module.driver.mii_type.mii"/>
+    </module>
+    <module id="module.driver.ether_phy_lsi_on_rmac_phy.1">
+      <property id="module.driver.ether_phy_lsi.name" value="g_rmac_phy_lsi0"/>
+      <property id="module.driver.ether_phy_lsi.phy_lsi_address" value="0"/>
+    </module>
+    <module id="module.middleware.lwip_sys_baremetal.1">
+    </module>
+    <module id="module.driver.timer_on_cmt.1">
+      <property id="module.driver.timer.name" value="g_timer0"/>
+      <property id="module.driver.timer.channel" value="0"/>
+      <property id="module.driver.timer.ipl" value="board.icu.common.irq.priority2"/>
+    </module>
     <context id="_hal.0">
       <stack module="module.driver.ioport_on_ioport.0"/>
       <stack module="module.driver.uart_on_sci_b_uart.0"/>
+      <stack module="module.middleware.lwip_tcpip.1">
+        <stack module="module.middleware.lwip_nic_on_ether.1" requires="module.middleware.lwip_tcp_on_lwip.requires.lwip_tcpip_nic">
+          <stack module="module.driver.ether_on_rmac.1" requires="module.middleware.lwip_nic_on_ether.requires.ether">
+            <stack module="module.driver.layer3_switch.1" requires="module.driver.ether.requires.ether_switch_on_layer3_switch">
+              <stack module="module.driver.ether_phy_on_rmac_phy.1" requires="module.driver.layer3_switch.requires.rmac_phy_1">
+                <stack module="module.driver.ether_phy_lsi_on_rmac_phy.1" requires="module.driver.ether_phy.requires.phy_lsi0"/>
+              </stack>
+            </stack>
+          </stack>
+        </stack>
+        <stack module="module.middleware.lwip_sys_baremetal.1" requires="module.middleware.lwip_tcp_on_lwip.requires.lwip_tcpip_sys">
+          <stack module="module.driver.timer_on_cmt.1" requires="module.middleware.lwip_beametal_on_lwip.requires.lwip_sys_baremetal"/>
+        </stack>
+      </stack>
     </context>
+    <config id="config.middleware.lwip_tcpip">
+      <property id="config.middleware.lwip_tcpip.lwip_socket" value="config.middleware.lwip_tcpip.lwip_socket.disabled"/>
+      <property id="config.middleware.lwip_tcpip.sys_lightweight_prot" value="config.middleware.lwip_tcpip.sys_lightweight_prot.disabled"/>
+      <property id="config.middleware.lwip_tcpip.lwip_netconn" value="config.middleware.lwip_tcpip.lwip_netconn.disabled"/>
+      <property id="config.middleware.lwip_tcpip.no_sys" value="config.middleware.lwip_tcpip.no_sys.enabled"/>
+      <property id="config.middleware.lwip_tcpip.lwip_timers_custom" value="config.middleware.lwip_tcpip.lwip_timers_custom.enabled"/>
+      <property id="config.middleware.lwip_tcpip.mem_size" value="16384"/>
+      <property id="config.middleware.lwip_tcpip.memp_num_sys_timeout" value="LWIP_NUM_SYS_TIMEOUT_INTERNAL + 3"/>
+      <property id="config.middleware.lwip_tcpip.lwip_tcp" value="config.middleware.lwip_tcpip.lwip_tcp.disabled"/>
+      <property id="config.middleware.lwip_tcpip.lwip_netif_remove_callback" value="config.middleware.lwip_tcpip.lwip_netif_remove_callback.enabled"/>
+      <property id="config.middleware.lwip_tcpip.lwip_support_custom_pbuf" value="config.middleware.lwip_tcpip.lwip_support_custom_pbuf.enabled"/>
+    </config>
+    <config id="config.driver.rmac_phy">
+      <property id="config.driver.rmac_phy.target_vsc8541" value="config.driver.rmac_phy.target_vsc8541.enabled"/>
+    </config>
+    <config id="config.driver.layer3_switch">
+      <property id="config.driver.layer3_switch.gptp_enable" value="config.driver.layer3_switch.gptp_enable.disabled"/>
+    </config>
   </raModuleConfiguration>
   <raPinConfiguration>
     <symbolicName propertyId="p004.symbolic_name" value="MIKROBUS_TX"/>
