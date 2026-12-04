@@ -17,4 +17,7 @@
  #error "APP_FS_OFFSET/APP_FS_SIZE must be multiples of 4096 and OFFSET+SIZE <= 64MiB"
 #endif
 
+/* TFTP のファイル名の最大長。tftp.c の TFTP_MAX_FILENAME_LEN（配列長）にも使うので整数リテラルで書く */
+#define APP_TFTP_NAME_MAX    (64)
+
 #endif /* APP_CONFIG_H */
