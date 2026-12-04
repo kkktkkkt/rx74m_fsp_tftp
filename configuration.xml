@@ -281,8 +281,8 @@
       <property id="config.bsp.option_setting_otp.umrecr.dcdc" value="config.bsp.option_setting_otp.umrecr.dcdc.enabled"/>
     </config>
     <config id="config.bsp.rx">
-      <property id="config.bsp.common.main" value="0x400"/>
-      <property id="config.bsp.common.heap" value="0"/>
+      <property id="config.bsp.common.main" value="0x2000"/>
+      <property id="config.bsp.common.heap" value="0x1000"/>
       <property id="config.bsp.common.pz_root_stack_size" value="0x800"/>
       <property id="config.bsp.common.vcc" value="3300"/>
       <property id="config.bsp.common.checking" value="config.bsp.common.checking.disabled"/>
@@ -444,6 +444,10 @@
       <description>Board support package for rx74m 1MB - linker</description>
       <originalPack>Renesas.RX_mcu_rx74m.1.0.0.pack</originalPack>
     </component>
+    <component apiversion="" class="HAL Drivers" condition="" group="all" subgroup="r_sci_b_uart" variant="" vendor="Renesas" version="1.0.0">
+      <description>SCI UART</description>
+      <originalPack>Renesas.RX.1.0.0.pack</originalPack>
+    </component>
   </raComponentSelection>
   <raIcuConfiguration/>
   <raMessagingConfiguration/>
@@ -451,8 +455,19 @@
     <module id="module.driver.ioport_on_ioport.0">
       <property id="module.driver.ioport.name" value="g_ioport"/>
     </module>
+    <module id="module.driver.uart_on_sci_b_uart.0">
+      <property id="module.driver.uart.name" value="g_uart_log"/>
+      <property id="module.driver.uart.channel" value="12"/>
+      <property id="module.driver.uart.baud" value="115200"/>
+      <property id="module.driver.uart.callback" value="log_uart_cb"/>
+      <property id="module.driver.uart.rxi_ipl" value="board.icu.common.irq.priority2"/>
+      <property id="module.driver.uart.txi_ipl" value="board.icu.common.irq.priority2"/>
+      <property id="module.driver.uart.tei_ipl" value="board.icu.common.irq.priority2"/>
+      <property id="module.driver.uart.eri_ipl" value="board.icu.common.irq.priority2"/>
+    </module>
     <context id="_hal.0">
       <stack module="module.driver.ioport_on_ioport.0"/>
+      <stack module="module.driver.uart_on_sci_b_uart.0"/>
     </context>
   </raModuleConfiguration>
   <raPinConfiguration>

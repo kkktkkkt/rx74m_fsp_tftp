@@ -145,7 +145,7 @@
 /* Peripheral Security Attribution Register (PSAR) Settings */
 #ifndef BSP_PZ_CFG_PSARB
 #define BSP_PZ_CFG_PSARB (\
-(((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 0) /* RSCI12, MSTPCRB.MSTPB0 bit */ | \
+(((1 > 0) ? 0U : 1U) << 0) /* RSCI12, MSTPCRB.MSTPB0 bit */ | \
 ((((FSP_NOT_DEFINED > 0) || (FSP_NOT_DEFINED > 0)) ? 0U : 1U) << 4) /* RI3C0, MSTPCRB.MSTPB4 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 7) /* RIICHS2, MSTPCRB.MSTPB7 bit */ | \
 (((FSP_NOT_DEFINED > 0) ? 0U : 1U) << 8) /* RIICHS1, MSTPCRB.MSTPB8 bit */ | \
