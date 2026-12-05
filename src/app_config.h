@@ -9,12 +9,17 @@
 
 /* LittleFS 領域。使用範囲 = 0x30000000+OFFSET 〜 +SIZE-1（XSPI0 CS0 先頭基準）。両方 4096 の倍数にすること */
 #define APP_FS_OFFSET    (0x00000000U)
-#define APP_FS_SIZE      (0x02000000U)
+#define APP_FS_SIZE      (0x01000000U)
+
+/* XSPI は 1S モードの 3 バイトアドレスで使うため、先頭 16MiB しか指せない（それ以降は先頭に重なり FS を壊す） */
+#define APP_FS_ADDR_LIMIT    (0x01000000U)
 
 /* 範囲外を format して他用途の領域を壊さないため、コンパイル時に弾く */
-#if ((APP_FS_OFFSET % 4096U) != 0U) || ((APP_FS_SIZE % 4096U) != 0U) || (APP_FS_SIZE == 0U) || \
-    ((APP_FS_OFFSET + APP_FS_SIZE) > 0x04000000U)
- #error "APP_FS_OFFSET/APP_FS_SIZE must be multiples of 4096 and OFFSET+SIZE <= 64MiB"
+#if ((APP_FS_OFFSET % 4096U) != 0U) || ((APP_FS_SIZE % 4096U) != 0U) || (APP_FS_SIZE == 0U)
+ #error "APP_FS_OFFSET/APP_FS_SIZE must be multiples of 4096 and SIZE must not be 0"
+#endif
+#if ((APP_FS_OFFSET + APP_FS_SIZE) > APP_FS_ADDR_LIMIT)
+ #error "APP_FS_OFFSET+APP_FS_SIZE must be <= 16MiB (XSPI 1S mode uses 3-byte addresses)"
 #endif
 
 /* TFTP のファイル名の最大長。tftp.c の TFTP_MAX_FILENAME_LEN（配列長）にも使うので整数リテラルで書く */
