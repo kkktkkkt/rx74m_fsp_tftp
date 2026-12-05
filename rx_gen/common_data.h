@@ -3,6 +3,14 @@
 #define COMMON_DATA_H_
 #include <stdint.h>
 #include "bsp_api.h"
+#include "r_dmac.h"
+#include "r_transfer_api.h"
+#include "r_xspi_controller.h"
+#include "r_spi_flash_api.h"
+#include "rm_littlefs_api.h"
+#include "rm_littlefs_spi_flash.h"
+#include "lfs_util.h"
+#include "lfs_util.h"
 #include "r_cmt.h"
 #include "r_timer_api.h"
 #include "rm_lwip_sys_baremetal.h"
@@ -15,6 +23,40 @@
 #include "r_ioport.h"
 #include "bsp_pin_cfg.h"
 FSP_HEADER
+/* Transfer on DMAC Instance. */
+extern const transfer_instance_t g_transfer0;
+
+/** Access the DMAC instance using these structures when calling API functions directly (::p_api is not used). */
+extern dmac_instance_ctrl_t g_transfer0_ctrl;
+extern const transfer_cfg_t g_transfer0_cfg;
+
+#ifndef NULL
+void NULL(transfer_callback_args_t * p_args);
+#endif
+#if XSPI_CONTROLLER_CFG_DMAC_SUPPORT_ENABLE
+    #include "r_dmac.h"
+#endif
+#if XSPI_CONTROLLER_CFG_DOTF_SUPPORT_ENABLE
+ #if !defined(XSPI_CONTROLLER_CFG_DOTF_PROTECTED_MODE_SUPPORT_ENABLE)
+    #include "r_sce_if.h"
+ #endif
+#endif
+
+extern const spi_flash_instance_t g_xspi0;
+extern xspi_controller_instance_ctrl_t g_xspi0_ctrl;
+extern const spi_flash_cfg_t g_xspi0_cfg;
+/** LittleFS on Flash Instance. */
+        extern const rm_littlefs_instance_t g_rm_littlefs0;
+        extern rm_littlefs_spi_flash_instance_ctrl_t g_rm_littlefs0_ctrl;
+        extern const rm_littlefs_cfg_t g_rm_littlefs0_cfg;
+
+        extern struct lfs g_rm_littlefs0_lfs;
+        extern const struct lfs_config g_rm_littlefs0_lfs_cfg;
+
+#ifndef NULL
+void NULL(rm_littlefs_spi_flash_callback_args_t * p_args);
+#endif
+
 /** Timer on CMT Instance. */
 extern const timer_instance_t g_timer0;
 

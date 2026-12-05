@@ -15,3 +15,5 @@ test/**/out/
 # docs and test reports are committed only on request
 docs/
 .claude/
+test/pc/build/
+.metadata/

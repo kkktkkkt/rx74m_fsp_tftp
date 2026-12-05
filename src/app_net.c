@@ -30,14 +30,17 @@ static void app_ether_cb (ether_callback_args_t * p_args)
     rm_lwip_ether_callback(p_args);
 }
 
+void net_core_init (void)
+{
+    /* sys_timeouts_init() 経由で g_timer0(CMT0 1ms) の Open/Start まで行われる */
+    lwip_init();
+}
+
 bool net_init (void)
 {
     ip4_addr_t ip;
     ip4_addr_t mask;
     ip4_addr_t gw;
-
-    /* sys_timeouts_init() 経由で g_timer0(CMT0 1ms) の Open/Start まで行われる */
-    lwip_init();
 
     /* PHY(VSC8541)の NRESET# は J44(既定1-2) 経由で P413(ET_RESET) に繋がり、ピン設定の初期値 Low でリセット保持されている。
      * PHY の 25MHz 参照クロック(P304 ETHPHYCLK)は MSTPC28 解除まで出ない（ドライバは Open 内で解除する）ので、
